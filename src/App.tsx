@@ -1865,6 +1865,8 @@ export default function App() {
   );
   const [summaryError, setSummaryError] = useState<string | null>(null);
 
+  const [apiKey, setApiKey] = useState(localStorage.getItem('ai_api_key') || '');
+  const [showKeyInfo, setShowKeyInfo] = useState(false);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [progressLabel, setProgressLabel] = useState<string>(
     initialSession?.progressLabel ?? ''
@@ -2466,7 +2468,28 @@ ${digest}
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 relative">
+            <input
+              type="password"
+              value={apiKey}
+              placeholder="API ключ"
+              onChange={(e) => { setApiKey(e.target.value); localStorage.setItem('ai_api_key', e.target.value.trim()); }}
+              className="w-44 sm:w-56 bg-[#FAF8F5] text-[#1A1E1C] border border-[#E5DFD5] rounded-xl px-3.5 py-2 text-sm outline-none focus:border-[#8C4A27]/60"
+            />
+            <button
+              type="button"
+              onClick={() => setShowKeyInfo(!showKeyInfo)}
+              title="Информация"
+              className="w-7 h-7 shrink-0 rounded-full border border-[#E5DFD5] bg-white text-[#8C4A27] text-sm cursor-pointer"
+            >i</button>
+            {showKeyInfo && (
+              <div className="absolute right-0 top-12 z-50 w-80 max-w-[90vw] bg-white border border-[#E5DFD5] rounded-2xl p-4 text-[13px] leading-relaxed text-[#68706A] shadow-xl">
+                Подойдёт ключ Gemini, OpenAI, Anthropic или OpenRouter — провайдер определится сам.
+                Ключ хранится только в твоём браузере и уходит напрямую провайдеру.
+                Бесплатный ключ Gemini: <a href="https://aistudio.google.com/apikey" target="_blank" className="text-[#8C4A27] font-semibold">aistudio.google.com/apikey</a>.
+                Карту к нему не привязывай — тогда счёт прийти не может, при лимите просто будет отказ.
+              </div>
+            )}
             {hasAnyGeneratedContent && (
               <>
                 <button
